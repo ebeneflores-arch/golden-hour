@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golden Hour ☀️</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f0ede8;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:1rem}
+.logo{font-size:22px;font-weight:700;color:#333;margin:1rem 0 0.5rem;letter-spacing:1px}
+.sub{font-size:13px;color:#888;margin-bottom:1rem}
+.pf{background:#fff;border-radius:20px;box-shadow:0 4px 24px rgba(0,0,0,0.10);overflow:hidden;width:100%;max-width:420px}
+.ch{background:#075e54;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.ca{width:40px;height:40px;border-radius:50%;background:#E8A045;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.cn{color:#fff;font-size:16px;font-weight:600}.cs{color:#b2dfdb;font-size:12px}
+.cb{padding:12px;background:#e5ddd5;min-height:340px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:460px}
+.bw{display:flex;flex-direction:column}.bw.r{align-items:flex-end}.bw.l{align-items:flex-start}
+.bu{max-width:84%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.5;word-break:break-word}
+.bot{background:#ffffff;color:#111;border-bottom-left-radius:4px}
+.usr{background:#dcf8c6;color:#111;border-bottom-right-radius:4px}
+.bt{font-size:11px;color:#888;margin-top:3px}
+.oa{padding:12px;background:#f8f8f8;border-top:1px solid #e0e0e0;display:flex;flex-direction:column;gap:7px}
+.ob{background:#fff;border:1.5px solid #25d366;color:#075e54;border-radius:24px;padding:10px 16px;font-size:14px;cursor:pointer;text-align:left;width:100%;font-family:inherit;transition:background 0.15s}
+.ob:hover{background:#e8f5e9}
+.ob:active{background:#c8e6c9}
+.ob.red{border-color:#e57373;color:#c62828;}
+.ob.red:hover{background:#ffebee;}
+.ob.wa{background:#25d366;color:#fff;border-color:#25d366;text-align:center;font-weight:600;font-size:15px;padding:12px 16px;}
+.ob.wa:hover{background:#1da851;}
+.ir{display:flex;gap:8px}
+.ii{flex:1;border:1.5px solid #ddd;border-radius:24px;padding:10px 16px;font-size:14px;font-family:inherit;background:#fff;color:#111;outline:none}
+.ii:focus{border-color:#25d366}
+.isb{background:#25d366;border:none;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:16px;flex-shrink:0}
+.rb{margin:8px 12px;background:transparent;border:1px solid #ddd;border-radius:8px;padding:7px;font-size:12px;color:#aaa;cursor:pointer;font-family:inherit;width:calc(100% - 24px)}
+.rb:hover{background:#f0f0f0}
+.sm{background:#fff9c4;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.8;color:#222;border-left:3px solid #f9a825}
+.sm2{background:#e8f5e9;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.8;color:#222;border-left:3px solid #25d366}
+</style>
+</head>
+<body>
+<div class="logo">☀️ Golden Hour</div>
+<div class="sub">Haz tu pedido aquí</div>
+<div class="pf">
+<div class="ch">
+  <div class="ca">GH</div>
+  <div><div class="cn">Golden Hour</div><div class="cs">en línea</div></div>
+</div>
+<div class="cb" id="cb"></div>
+<div class="oa" id="oa"></div>
+<button class="rb" onclick="restart()">↺ Reiniciar conversación</button>
+</div>
+
+<script>
+var WA_NUMBER='526674858134';
+var PRICES={'Latte':65,'Latte con foam':75,'Espresso americano':40,'Golden limón':55,'Dirty chai':75,'Espresso tonic':65,'Chai latte':70,'Matcha latte':65,'Refresher de frutos rojos':70,'Taro':60,'Chilaquiles':70,'Chilaquiles con pollo':85,'Croissant':75};
+var FOAM=['Coco','Vainilla','Toffee nut','Pistache','Foam de temporada'];
+var MILK=['Entera','Deslactosada','Light','Coco +$10','Almendra +$10','Avena +$10'];
+var ENDUL=['Sin endulzante','Vainilla','Stevia','Mascabado'];
+var S={};
+
+function gt(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+
+function addMsg(txt,side,isHtml){
+  var cb=document.getElementById('cb');
+  var w=document.createElement('div');w.className='bw '+(side==='usr'?'r':'l');
+  var b=document.createElement('div');b.className='bu '+(side==='usr'?'usr':'bot');
+  if(isHtml)b.innerHTML=txt;else b.textContent=txt;
+  var t=document.createElement('div');t.className='bt';t.textContent=gt();
+  w.appendChild(b);w.appendChild(t);cb.appendChild(w);
+  setTimeout(function(){cb.scrollTop=cb.scrollHeight;},50);
+}
+
+function clearOpts(){document.getElementById('oa').innerHTML='';}
+
+function showOpts(opts,onSelect){
+  var oa=document.getElementById('oa');oa.innerHTML='';
+  opts.forEach(function(o){
+    if(o&&o.input){
+      var r=document.createElement('div');r.className='ir';
+      var i=document.createElement('input');i.className='ii';i.placeholder=o.placeholder||'Escribe aquí...';i.type='text';
+      var s=document.createElement('button');s.className='isb';s.innerHTML='&#10148;';
+      s.onclick=function(){var v=i.value.trim();if(!v)return;onSelect(v);};
+      i.onkeydown=function(e){if(e.key==='Enter')s.click();};
+      r.appendChild(i);r.appendChild(s);oa.appendChild(r);
+    } else {
+      var lbl=o&&o.label?o.label:String(o);
+      var cls='ob'+(o&&o.red?' red':'')+(o&&o.wa?' wa':'');
+      var b=document.createElement('button');b.className=cls;b.textContent=lbl;
+      b.onclick=function(l){return function(){onSelect(l);};}(lbl);
+      oa.appendChild(b);
+    }
+  });
+}
+
+function D(fn,ms){setTimeout(fn,ms||450);}
+
+function itemPrice(it){
+  var p=it.price||0;
+  if(it.milk&&it.milk.indexOf('+$10')>-1)p+=10;
+  if(it.foam&&!it.foamIncluido)p+=10;
+  if(it.sabor==='Mazapán'||it.sabor==='Honey lavanda')p+=5;
+  return p;
+}
+
+function calcSubtotal(){
+  var t=0;S.items.forEach(function(it){t+=itemPrice(it);});return t;
+}
+
+function dulzorStr(endulzante,nivel){
+  if(!endulzante||endulzante==='Sin endulzante')return null;
+  var map={'1 — Poco dulce':'poco dulce','2 — Término medio':'término medio','3 — Dulce':'dulce'};
+  return endulzante+', '+(map[nivel]||nivel);
+}
+
+function itemEmoji(it){
+  var n=it.name;
+  if(n==='Croissant')return '🥐';
+  if(n==='Chilaquiles'||n==='Chilaquiles con pollo')return '🌶️';
+  if(it.temp==='caliente')return '☕';
+  return '❄️';
+}
+
+function itemDesc(it){
+  var parts=[itemEmoji(it)+' '+it.name];
+  if(it.sabor&&it.sabor!=='Sin sabor'&&it.sabor!=='Sin endulzante'){
+    if(it.dulzor){parts.push(dulzorStr(it.sabor,it.dulzor));}
+    else{parts.push(it.sabor);}
+  }
+  if(it.milk)parts.push(it.milk);
+  if(it.foam)parts.push('foam '+it.foam);
+  if(it.cafe)parts.push(it.cafe);
+  if(it.tonic)parts.push(it.tonic);
+  if(it.relleno)parts.push(it.relleno);
+  if(it.temp==='caliente')parts.push('caliente');
+  return parts.join(' · ');
+}
+
+function buildWAMessage(){
+  var sub=calcSubtotal();
+  var envio=S.entrega==='domicilio'?30:0;
+  var total=sub+envio;
+  var lines=[];
+  lines.push('☀️ *Nuevo pedido Golden Hour*');
+  lines.push('');
+  lines.push('👤 Cliente: '+S.nombre);
+  lines.push(S.entrega==='domicilio'?'🛵 Entrega: A domicilio':'🚗 Entrega: Para recoger');
+  lines.push('');
+  lines.push('*Pedido:*');
+  S.items.forEach(function(it){lines.push('• '+itemDesc(it)+' — $'+itemPrice(it));});
+  if(S.detalles){lines.push('');lines.push('📝 Detalles: '+S.detalles);}
+  lines.push('');
+  lines.push('💳 Pago: '+S.pago);
+  if(S.pago==='Efectivo'&&S.conCuanto){
+    var cambio=parseInt(S.conCuanto)-total;
+    lines.push('💵 Paga con: $'+S.conCuanto+' | Cambio: $'+cambio);
+  }
+  if(S.entrega==='domicilio'){
+    lines.push('📍 Dirección: '+S.direccion);
+    lines.push('🛵 Envío: $30');
+  }
+  lines.push('');
+  lines.push('🧾 Subtotal: $'+sub);
+  lines.push('💰 *Total: $'+total+'*');
+  return encodeURIComponent(lines.join('\n'));
+}
+
+function empezarDeNuevo(){
+  var nombre=S.nombre;var entrega=S.entrega;
+  S={items:[],entrega:entrega,pago:null,conCuanto:null,direccion:null,currentItem:null,nombre:nombre,detalles:null};
+  addMsg('🔄 Empezar de nuevo','usr');
+  D(function(){addMsg('¡Sin problema '+S.nombre+'! Empecemos otra vez 😊','bot');D(function(){menuPrincipal();});});
+}
+
+function resumenIntermedio(){
+  var sub=calcSubtotal();
+  var rows=S.items.map(function(it){return '• '+itemDesc(it)+' — <strong>$'+itemPrice(it)+'</strong>';}).join('<br>');
+  addMsg('<div class="sm">📋 <strong>Tu pedido hasta ahora:</strong><br><br>'+rows+'<br><br>💰 Subtotal: <strong>$'+sub+'</strong></div>','bot',true);
+  D(function(){
+    showOpts([
+      {label:'✅ Todo bien, finalizar mi pedido'},
+      {label:'➕ Agregar otra cosa'},
+      {label:'🔄 Empezar de nuevo',red:true}
+    ],function(label){
+      addMsg(label,'usr');
+      if(label.indexOf('finalizar')>-1){D(function(){showPago();});}
+      else if(label.indexOf('Agregar')>-1){D(function(){menuPrincipal();});}
+      else{D(function(){empezarDeNuevo();});}
+    });
+  },300);
+}
+
+function askDetalles(next){
+  addMsg('¿Algún detalle extra? — shot adicional, menos hielo, algún ajuste 👇\nSi no hay nada, toca "Sin detalles".','bot');
+  showOpts([
+    {input:true,placeholder:'Ej: shot extra en el latte, sin hielo en el taro...'},
+    {label:'Sin detalles'}
+  ],function(v){
+    if(v!=='Sin detalles')S.detalles=v;
+    addMsg(v,'usr');
+    D(function(){next();});
+  });
+}
+
+function resumenFinal(){
+  var sub=calcSubtotal();
+  var envio=S.entrega==='domicilio'?30:0;
+  var total=sub+envio;
+  var rows=S.items.map(function(it){return '• '+itemDesc(it)+' — <strong>$'+itemPrice(it)+'</strong>';}).join('<br>');
+  var pago=S.pago;
+  if(S.pago==='Efectivo'&&S.conCuanto){pago='Efectivo · pagas $'+S.conCuanto+', cambio $'+(parseInt(S.conCuanto)-total);}
+  var dir=S.entrega==='domicilio'?'<br>📍 '+S.direccion:'';
+  var eL=S.entrega==='domicilio'?'<br>🛵 Envío: $30':'';
+  var det=S.detalles?'<br>📝 '+S.detalles:'';
+  addMsg('<div class="sm2">✅ <strong>Resumen de '+S.nombre+':</strong><br><br>'+(S.entrega==='domicilio'?'🛵 A domicilio':'🚗 Para recoger')+'<br>'+rows+det+'<br><br>💳 Pago: '+pago+dir+'<br><br>🧾 Subtotal: $'+sub+eL+'<br><strong>💰 Total: $'+total+'</strong></div>','bot',true);
+  D(function(){
+    addMsg(S.entrega==='domicilio'?'Tu pedido estará listo en ~15 min y llegará en 20–25 min 🛵':'Tu pedido estará listo para recoger en ~15 min 🚗','bot');
+    D(function(){
+      addMsg('¡Listo '+S.nombre+'! Toca el botón para enviarnos tu pedido por WhatsApp 👇','bot');
+      var oa=document.getElementById('oa');oa.innerHTML='';
+      var btn=document.createElement('button');
+      btn.className='ob wa';
+      btn.textContent='📲 Enviar pedido por WhatsApp';
+      btn.onclick=function(){window.open('https://wa.me/'+WA_NUMBER+'?text='+buildWAMessage(),'_blank');};
+      oa.appendChild(btn);
+    },500);
+  },500);
+}
+
+function askDir(){
+  addMsg('¿A qué dirección enviamos tu pedido? 📍\nEscribe calle, número, colonia y cualquier referencia.','bot');
+  showOpts([{input:true,placeholder:'Ej: Ángel Flores 123, Centro, casa azul cerca del OXXO'}],function(v){
+    S.direccion=v;addMsg(v,'usr');D(function(){askDetalles(function(){resumenFinal();});});
+  });
+}
+
+function showPago(){
+  var opcionesPago=S.entrega==='domicilio'?['Transferencia','Efectivo']:['Transferencia','Tarjeta','Efectivo'];
+  addMsg('¿Cómo vas a pagar?','bot');
+  showOpts(opcionesPago,function(label){
+    S.pago=label;addMsg(label,'usr');
+    if(label==='Efectivo'){
+      D(function(){
+        var total=calcSubtotal()+(S.entrega==='domicilio'?30:0);
+        addMsg('¿Con cuánto vas a pagar?','bot');
+        showOpts(['$100','$200','$500',{label:'Otro monto',input:true,placeholder:'Escribe el monto...'}],function(v){
+          var monto=v.replace('$','');S.conCuanto=monto;addMsg(v,'usr');
+          var cambio=parseInt(monto)-total;
+          if(cambio<0){D(function(){addMsg('Ese monto no alcanza, el total es $'+total+'. ¿Con cuánto pagas?','bot');});}
+          else{D(function(){addMsg('Tu cambio será de $'+cambio+' 💵','bot');D(function(){finalizar();});});}
+        });
+      });
+    } else {D(function(){finalizar();});}
+  });
+}
+
+function finalizar(){
+  if(S.entrega==='domicilio'){askDir();}
+  else{D(function(){askDetalles(function(){resumenFinal();});});}
+}
+
+function finItem(){S.items.push(S.currentItem);S.currentItem=null;D(function(){resumenIntermedio();});}
+
+function askMilk(next){
+  addMsg('¿Qué tipo de leche quieres?','bot');
+  showOpts(MILK,function(label){S.currentItem.milk=label;addMsg(label,'usr');D(function(){next();});});
+}
+
+function askTemp(next){
+  addMsg('¿Lo quieres frío o caliente?','bot');
+  showOpts([{label:'Frío ❄️'},{label:'Caliente ☕'}],function(label){
+    S.currentItem.temp=label.indexOf('aliente')>-1?'caliente':'frio';addMsg(label,'usr');D(function(){next();});
+  });
+}
+
+function flujoLatte(){
+  addMsg('¿Qué sabor quieres para tu latte?','bot');
+  var sabores=['Vainilla','Avellana','Caramelo','Moka','Crema irlandesa','Pistache','Salt caramel','Vainilla sin azúcar','Caramelo sin azúcar','Mazapán +$5','Honey lavanda +$5','Sin sabor'];
+  showOpts(sabores,function(label){
+    S.currentItem.sabor=label.replace(' +$5','');addMsg(label,'usr');
+    D(function(){askTemp(function(){askMilk(function(){D(function(){finItem();});});});});
+  });
+}
+
+function flujoLatteConFoam(){
+  addMsg('¿Qué foam quieres?','bot');
+  showOpts(FOAM,function(label){
+    S.currentItem.foam=label;S.currentItem.foamIncluido=true;S.currentItem.temp='frio';
+    addMsg(label,'usr');
+    D(function(){askMilk(function(){D(function(){finItem();});});});
+  });
+}
+
+function flujoEspresso(){
+  askTemp(function(){
+    if(S.currentItem.temp==='caliente'){finItem();}
+    else{
+      addMsg('¿Quieres añadir foam? +$10','bot');
+      showOpts(['Sin foam'].concat(FOAM),function(label){
+        if(label!=='Sin foam'){S.currentItem.foam=label;S.currentItem.name='Americano '+label.toLowerCase()+' foam';}
+        addMsg(label,'usr');D(function(){finItem();});
+      });
+    }
+  });
+}
+
+function flujoDirtyChai(){
+  askTemp(function(){askMilk(function(){
+    D(function(){
+      addMsg('¿Qué tan dulce lo quieres?','bot');
+      showOpts([{label:'Normal'},{label:'Un poco más dulce'}],function(label){
+        S.currentItem.dulzor=label;addMsg(label,'usr');
+        if(S.currentItem.temp==='caliente'){D(function(){finItem();});}
+        else{D(function(){
+          addMsg('¿Quieres añadir foam? +$10','bot');
+          showOpts(['Sin foam'].concat(FOAM),function(fl){
+            if(fl!=='Sin foam')S.currentItem.foam=fl;
+            addMsg(fl,'usr');D(function(){finItem();});
+          });
+        });}
+      });
+    });
+  });});
+}
+
+function flujoChaiMenu(){
+  addMsg('¿Qué tipo de chai quieres?','bot');
+  showOpts([{label:'Chai latte — $70'},{label:'Dirty chai — $75'}],function(label){
+    var nombre=label.split(' —')[0];
+    S.currentItem={name:nombre,price:PRICES[nombre]||70};addMsg(label,'usr');
+    if(nombre==='Dirty chai'){D(function(){flujoDirtyChai();});}
+    else{askTemp(function(){askMilk(function(){
+      D(function(){
+        addMsg('¿Qué tan dulce lo quieres?','bot');
+        showOpts([{label:'Normal'},{label:'Un poco más dulce'}],function(dl){
+          S.currentItem.dulzor=dl;addMsg(dl,'usr');
+          if(S.currentItem.temp==='caliente'){D(function(){finItem();});}
+          else{D(function(){
+            addMsg('¿Quieres añadir foam? +$10','bot');
+            showOpts(['Sin foam'].concat(FOAM),function(fl){
+              if(fl!=='Sin foam')S.currentItem.foam=fl;
+              addMsg(fl,'usr');D(function(){finItem();});
+            });
+          });}
+        });
+      });
+    });});}
+  });
+}
+
+function flujoMatcha(){
+  addMsg('¿Gustas agregar endulzante?','bot');
+  showOpts(ENDUL,function(label){
+    S.currentItem.sabor=label;addMsg(label,'usr');
+    if(label!=='Sin endulzante'){
+      D(function(){
+        addMsg('¿Qué tan dulce lo quieres?','bot');
+        showOpts([{label:'1 — Poco dulce'},{label:'2 — Término medio'},{label:'3 — Dulce'}],function(dl){
+          S.currentItem.dulzor=dl;addMsg(dl,'usr');
+          D(function(){askMilk(function(){D(function(){
+            addMsg('¿Quieres añadir foam? +$10','bot');
+            showOpts(['Sin foam'].concat(FOAM),function(fl){
+              if(fl!=='Sin foam')S.currentItem.foam=fl;
+              addMsg(fl,'usr');D(function(){finItem();});
+            });
+          });});});
+        });
+      });
+    } else {D(function(){askMilk(function(){D(function(){
+      addMsg('¿Quieres añadir foam? +$10','bot');
+      showOpts(['Sin foam'].concat(FOAM),function(fl){
+        if(fl!=='Sin foam')S.currentItem.foam=fl;
+        addMsg(fl,'usr');D(function(){finItem();});
+      });
+    });});});}
+  });
+}
+
+function flujoOtros(){
+  addMsg('¿Qué quieres ordenar?','bot');
+  showOpts([{label:'Refresher de frutos rojos — $70'},{label:'Frappé'},{label:'Taro — $60'}],function(label){
+    addMsg(label,'usr');
+    if(label.indexOf('Refresher')===0){
+      S.currentItem={name:'Refresher de frutos rojos',price:70,temp:'frio'};D(function(){finItem();});
+    } else if(label==='Frappé'){
+      D(function(){
+        addMsg('¿Qué sabor de frappé quieres?','bot');
+        showOpts([{label:'Caramelo — $65'},{label:'Mazapán — $65'},{label:'Moka — $65'},{label:'Oreo — $65'}],function(fl){
+          var sabor=fl.split(' —')[0];
+          S.currentItem={name:'Frappé '+sabor.toLowerCase(),price:65,sabor:sabor,temp:'frio'};addMsg(fl,'usr');
+          D(function(){
+            addMsg('¿Lo quieres con café?','bot');
+            showOpts([{label:'Con café'},{label:'Sin café'}],function(cl){
+              S.currentItem.cafe=cl;addMsg(cl,'usr');D(function(){finItem();});
+            });
+          });
+        });
+      });
+    } else {S.currentItem={name:'Taro',price:60,temp:'frio'};D(function(){finItem();});}
+  });
+}
+
+function flujoComida(){
+  addMsg('¿Qué quieres ordenar?','bot');
+  showOpts([{label:'🌶️ Chilaquiles — $70'},{label:'🌶️ Chilaquiles con pollo — $85'},{label:'🥐 Croissant — $75'}],function(label){
+    var nombre=label.replace('🌶️ ','').replace('🥐 ','').split(' —')[0];
+    S.currentItem={name:nombre,price:PRICES[nombre]||70};addMsg(label,'usr');
+    if(nombre==='Croissant'){
+      D(function(){
+        addMsg('¿Qué quieres en tu croissant?','bot');
+        showOpts(['Jamón','Peperoni','Combinado'],function(rl){
+          S.currentItem.relleno=rl;addMsg(rl,'usr');D(function(){finItem();});
+        });
+      });
+    } else {D(function(){finItem();});}
+  });
+}
+
+function menuBebidaConCafe(){
+  addMsg('¿Cuál bebida con café quieres?','bot');
+  showOpts([
+    {label:'Latte — $65'},{label:'Latte con foam — $75'},
+    {label:'Espresso americano — $40'},{label:'Golden limón — $55'},
+    {label:'Dirty chai — $75'},{label:'Espresso tonic — $65'}
+  ],function(label){
+    var nombre=label.split(' —')[0];
+    S.currentItem={name:nombre,price:PRICES[nombre]||65};addMsg(label,'usr');
+    D(function(){
+      if(nombre==='Latte')flujoLatte();
+      else if(nombre==='Latte con foam')flujoLatteConFoam();
+      else if(nombre==='Espresso americano')flujoEspresso();
+      else if(nombre==='Golden limón'){S.currentItem.temp='frio';finItem();}
+      else if(nombre==='Dirty chai')flujoDirtyChai();
+      else if(nombre==='Espresso tonic'){
+        S.currentItem.temp='frio';
+        addMsg('¿Cómo quieres tu Espresso tonic?','bot');
+        showOpts([{label:'Con naranja — $65'},{label:'Regular — $65'}],function(tl){
+          S.currentItem.tonic=tl.split(' —')[0];addMsg(tl,'usr');D(function(){finItem();});
+        });
+      }
+    });
+  });
+}
+
+function menuPrincipal(){
+  addMsg('¿Qué te gustaría ordenar?','bot');
+  showOpts([
+    {label:'☕ Bebida con café'},{label:'🍵 Matcha latte — $65'},
+    {label:'🧋 Chai'},{label:'🥤 Otros'},{label:'🍽️ Algo de comer'}
+  ],function(label){
+    addMsg(label,'usr');
+    D(function(){
+      if(label.indexOf('café')>-1)menuBebidaConCafe();
+      else if(label.indexOf('Matcha')>-1){S.currentItem={name:'Matcha latte',price:65,temp:'frio'};flujoMatcha();}
+      else if(label.indexOf('Chai')>-1){S.currentItem={};flujoChaiMenu();}
+      else if(label.indexOf('Otros')>-1){S.currentItem={};flujoOtros();}
+      else{S.currentItem={};flujoComida();}
+    });
+  });
+}
+
+function askEntrega(){
+  addMsg('¿Cómo prefieres recibir tu pedido?','bot');
+  showOpts([{label:'🛵 A domicilio'},{label:'🚗 Para recoger'}],function(label){
+    S.entrega=label.indexOf('domicilio')>-1?'domicilio':'recoger';addMsg(label,'usr');
+    D(function(){menuPrincipal();});
+  });
+}
+
+function askModo(){
+  addMsg('¡Hola '+S.nombre+'! ☀️ ¿Quieres que te guíe paso a paso o prefieres escribir tu pedido a tu modo?','bot');
+  showOpts([{label:'Guíame paso a paso 🙌'},{label:'Prefiero escribir mi pedido ✍️'}],function(label){
+    addMsg(label,'usr');
+    if(label.indexOf('Guíame')===0){D(function(){askEntrega();});}
+    else{D(function(){
+      addMsg('¡Perfecto '+S.nombre+'! Escríbenos tu pedido por WhatsApp y con gusto te atendemos 😊','bot');
+      var oa=document.getElementById('oa');oa.innerHTML='';
+      var btn=document.createElement('button');
+      btn.className='ob wa';
+      btn.textContent='📲 Abrir WhatsApp';
+      btn.onclick=function(){window.open('https://wa.me/'+WA_NUMBER,'_blank');};
+      oa.appendChild(btn);
+    });}
+  });
+}
+
+function start(){
+  addMsg('¡Hola! Bienvenido a Golden Hour ☀️ ¿Cuál es tu nombre?','bot');
+  showOpts([{input:true,placeholder:'Escribe tu nombre...'}],function(v){
+    S.nombre=v.trim();addMsg(v,'usr');D(function(){askModo();});
+  });
+}
+
+function restart(){
+  S={items:[],entrega:null,pago:null,conCuanto:null,direccion:null,currentItem:null,nombre:'',detalles:null};
+  document.getElementById('cb').innerHTML='';clearOpts();
+  D(function(){start();},200);
+}
+
+restart();
+</script>
+</body>
+</html>
